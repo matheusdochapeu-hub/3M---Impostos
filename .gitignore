@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.pyo
+3m_tax_hub.db
+.env
+desktop.ini
+Thumbs.db

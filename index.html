@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3M Produções — Calculadora Fiscal &amp; Estratégia CBS/IBS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="./static/tax-engine.js"></script>
+  <style>
+    :root {
+      --font-montserrat: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --bg: #0b0f19;
+      --surface: #111827;
+      --card: #1e293b;
+      --border: #26334d;
+      --input-border: #334155;
+      --brand-orange: #f7941d;
+      --brand-orange-hover: #e07d10;
+      --brand-orange-glow: rgba(247, 148, 29, 0.25);
+      --brand-blue: #1b75bc;
+      --text-white: #ffffff;
+      --text-body: #f1f5f9;
+      --text-label: #cbd5e1;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --text-footer: #475569;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.12);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.12);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.12);
+      --blue-bg: rgba(27, 117, 188, 0.15);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    ::selection { background: var(--brand-orange); color: #ffffff; }
+
+    body {
+      font-family: var(--font-montserrat);
+      background: var(--bg);
+      color: var(--text-body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      line-height: 1.5;
+    }
+
+    .top-accent-bar {
+      height: 6px;
+      width: 100%;
+      background: linear-gradient(90deg, #f7941d 0%, #f7941d 60%, #1b75bc 100%);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+    }
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 0.9rem; }
+    .brand-cube {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 4px 8px rgba(247, 148, 29, 0.25));
+    }
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      color: var(--text-white);
+      line-height: 1.15;
+    }
+    .brand p {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-top: 0.15rem;
+    }
+
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .control-pill { display: flex; flex-direction: column; gap: 0.2rem; }
+    .control-pill label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    select, input[type="text"], input[type="number"], input[type="date"] {
+      background: var(--card);
+      border: 1px solid var(--input-border);
+      border-radius: 0.75rem;
+      color: var(--text-body);
+      font-family: var(--font-montserrat);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.55rem 0.8rem;
+      transition: border-color 0.15s ease;
+    }
+    select:focus, input:focus { outline: none; border-color: var(--brand-orange); }
+
+    .btn {
+      border: none;
+      border-radius: 0.75rem;
+      font-family: var(--font-montserrat);
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.7rem 1.15rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: all 0.18s ease;
+    }
+    .btn-primary {
+      background: var(--brand-orange);
+      color: #ffffff;
+      box-shadow: 0 10px 15px -3px var(--brand-orange-glow), 0 4px 6px -4px var(--brand-orange-glow);
+    }
+    .btn-primary:hover { background: var(--brand-orange-hover); transform: translateY(-1px); }
+    .btn-secondary {
+      background: var(--card);
+      color: var(--text-label);
+      border: 1px solid var(--input-border);
+    }
+    .btn-secondary:hover { border-color: var(--brand-orange); color: var(--text-white); }
+    .btn-blue { background: var(--brand-blue); color: #ffffff; }
+    .btn-blue:hover { filter: brightness(1.1); }
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--red);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 0.35rem 0.65rem;
+      font-size: 0.7rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+    }
+    .btn-danger-ghost:hover { background: var(--red-bg); }
+
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+    }
+    .nav-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      gap: 0.4rem;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: var(--text-muted);
+      font-family: var(--font-montserrat);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.9rem 1rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text-white); }
+    .tab-btn.active {
+      color: var(--brand-orange);
+      border-bottom-color: var(--brand-orange);
+      background: rgba(247, 148, 29, 0.06);
+    }
+
+    main {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1.5rem 2rem 3rem;
+      flex: 1;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .params-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.9rem;
+      align-items: end;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+    .field { display: flex; flex-direction: column; gap: 0.35rem; }
+    .field label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-label);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .field input, .field select { width: 100%; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.4rem;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.15rem 1.25rem;
+      box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.28);
+    }
+    .kpi-card.highlight {
+      border-color: rgba(247, 148, 29, 0.6);
+      background: linear-gradient(180deg, rgba(247, 148, 29, 0.08) 0%, var(--surface) 100%);
+    }
+    .kpi-card.danger {
+      border-color: rgba(239, 68, 68, 0.5);
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.08) 0%, var(--surface) 100%);
+    }
+    .kpi-lbl {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    .kpi-val {
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-top: 0.3rem;
+      color: var(--text-white);
+    }
+    .kpi-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 0.25rem; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.4rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      flex-wrap: wrap;
+    }
+    .card-title { font-size: 1.05rem; font-weight: 800; color: var(--text-white); letter-spacing: -0.015em; }
+    .card-desc { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 1.25rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.24rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .badge-orange { background: rgba(247, 148, 29, 0.16); color: var(--brand-orange); border: 1px solid rgba(247, 148, 29, 0.4); }
+    .badge-blue { background: var(--blue-bg); color: #60a5fa; border: 1px solid rgba(27, 117, 188, 0.45); }
+    .badge-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.4); }
+    .badge-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.4); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.4); }
+
+    .regime-box {
+      background: var(--card);
+      border: 1px solid var(--input-border);
+      border-radius: 0.9rem;
+      padding: 1.05rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+    .regime-box.winner {
+      border-color: var(--brand-orange);
+      box-shadow: 0 0 0 1px rgba(247, 148, 29, 0.3);
+    }
+    .regime-name { font-size: 0.85rem; font-weight: 800; color: var(--text-white); }
+    .regime-val { font-size: 1.38rem; font-weight: 900; color: var(--brand-orange); }
+    .regime-pct { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
+    .law-pill {
+      background: rgba(11, 15, 25, 0.65);
+      border-left: 3px solid var(--brand-blue);
+      padding: 0.45rem 0.65rem;
+      border-radius: 0.45rem;
+      font-size: 0.7rem;
+      color: var(--text-label);
+    }
+    .law-pill strong { color: #93c5fd; }
+
+    .strategy-item {
+      background: var(--card);
+      border: 1px solid var(--input-border);
+      border-left: 4px solid var(--brand-orange);
+      border-radius: 0.85rem;
+      padding: 1rem 1.15rem;
+      margin-bottom: 0.85rem;
+    }
+    .strategy-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.45rem;
+    }
+    .strategy-title { font-size: 0.9rem; font-weight: 800; color: var(--text-white); }
+    .strategy-body { font-size: 0.78rem; color: var(--text-label); margin-bottom: 0.55rem; }
+
+    .verdict-banner {
+      border-radius: 1rem;
+      padding: 1.25rem 1.4rem;
+      background: linear-gradient(135deg, rgba(247, 148, 29, 0.14) 0%, rgba(27, 117, 188, 0.14) 100%);
+      border: 1px solid rgba(247, 148, 29, 0.55);
+      margin-bottom: 1.25rem;
+    }
+    .verdict-banner h3 {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--brand-orange);
+      margin-bottom: 0.35rem;
+    }
+    .verdict-banner p { font-size: 0.82rem; color: var(--text-body); }
+
+    .bar-track {
+      background: #0b0f19;
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      margin-top: 0.35rem;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f7941d, #1b75bc);
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
+    th {
+      text-align: left;
+      padding: 0.7rem 0.65rem;
+      font-size: 0.67rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 0.7rem 0.65rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: var(--text-body);
+      vertical-align: middle;
+    }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+
+    .quick-presets { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .preset-btn {
+      background: var(--card);
+      border: 1px solid var(--input-border);
+      color: var(--text-label);
+      border-radius: 999px;
+      padding: 0.4rem 0.8rem;
+      font-family: var(--font-montserrat);
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .preset-btn:hover { border-color: var(--brand-orange); color: var(--brand-orange); }
+
+    .alert-box { border-radius: 0.85rem; padding: 1rem 1.15rem; font-size: 0.78rem; margin-bottom: 1rem; }
+    .alert-orange { background: rgba(247, 148, 29, 0.1); border: 1px solid rgba(247, 148, 29, 0.4); color: #fed7aa; }
+    .alert-red { background: var(--red-bg); border: 1px solid rgba(239, 68, 68, 0.4); color: #fecaca; }
+    .alert-blue { background: var(--blue-bg); border: 1px solid rgba(27, 117, 188, 0.45); color: #bfdbfe; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 1rem 2rem;
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--text-footer);
+      font-weight: 500;
+    }
+
+    @media (max-width: 720px) {
+      header, nav, main { padding-left: 1rem; padding-right: 1rem; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-accent-bar"></div>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <svg class="brand-cube" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M32 6L56 19.5V44.5L32 58L8 44.5V19.5L32 6Z" fill="#f7941d" fill-opacity="0.18" stroke="#f7941d" stroke-width="2.5"/>
+          <path d="M32 6L56 19.5L32 33L8 19.5L32 6Z" fill="#f7941d"/>
+          <path d="M8 19.5L32 33V58L8 44.5V19.5Z" fill="#e07d10"/>
+          <path d="M56 19.5L32 33V58L56 44.5V19.5Z" fill="#b86008"/>
+          <text x="32" y="23" text-anchor="middle" fill="#0b0f19" font-family="Montserrat, sans-serif" font-weight="900" font-size="11">3M</text>
+        </svg>
+        <div>
+          <h1>3M Produções</h1>
+          <p>Calculadora Fiscal CBS/IBS, Enquadramento &amp; Estratégia Tributária</p>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="control-pill">
+          <label>Empresa Analisada</label>
+          <select id="selEmpresa" onchange="salvarConfig()">
+            <option value="11711501000100">11.711.501/0001-00 — 3M Eventos &amp; Stands (SP)</option>
+            <option value="29929063000109">29.929.063/0001-09 — 3M Cenografia (Jarinu)</option>
+            <option value="CONSOLIDADO">Visão Consolidada — Os 2 CNPJs Juntos</option>
+          </select>
+        </div>
+        <div class="control-pill">
+          <label>Cenário / Ano da Regra</label>
+          <select id="selAno" onchange="salvarConfig()">
+            <option value="2026">2026 — Regra Atual (ISS/ICMS/PIS/COFINS)</option>
+            <option value="2027">2027 — Transição (CBS 8,8% + Simples Híbrido)</option>
+            <option value="2033">2033 — Reforma Plena (CBS 8,8% + IBS 17,7% = 26,5%)</option>
+          </select>
+        </div>
+        <button class="btn btn-secondary" onclick="restaurarDemo()" title="Carregar notas de exemplo realistas">Exemplo 3M</button>
+        <button class="btn btn-danger-ghost" onclick="limparNotas()" title="Zerar todas as notas lançadas">Zerar Notas</button>
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <div class="nav-inner">
+      <button class="tab-btn active" onclick="openTab('tab-enquadramento', this)">1. Enquadramento de Regime &amp; Transição</button>
+      <button class="tab-btn" onclick="openTab('tab-estrategia', this)">2. Painel de Notas &amp; Menor Imposto</button>
+      <button class="tab-btn" onclick="openTab('tab-saidas', this)">3. Notas de Saída (Vendas, Locação &amp; Serviços)</button>
+      <button class="tab-btn" onclick="openTab('tab-entradas', this)">4. Fornecedores, Terceirizados &amp; Créditos</button>
+      <button class="tab-btn" onclick="openTab('tab-orcamento', this)">5. Simulador Rápido de Orçamento</button>
+      <button class="tab-btn" onclick="openTab('tab-leis', this)">6. Todas as Leis &amp; Tabela RFB</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- ABA 1: ENQUADRAMENTO DE REGIME & TRANSIÇÃO (SIMPLES vs PRESUMIDO vs REAL) -->
+    <section id="tab-enquadramento" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Calculadora de Enquadramento: Ficar no Simples ou Migrar para Presumido / Real?</h2>
+            <p class="card-desc">Informe o faturamento, a divisão entre serviços/locação/vendas e os custos para descobrir o regime mais barato hoje e durante toda a transição (2026 → 2033).</p>
+          </div>
+          <span class="badge badge-orange" id="badgeModoExecucao">Calculando...</span>
+        </div>
+
+        <div class="quick-presets">
+          <button class="preset-btn" onclick="presetEnquadramento(80000, 960000, 55, 25, 10, 10, 22000, 5000, 12000, 8500, 6500)">Porte Pequeno (R$ 80 mil/mês)</button>
+          <button class="preset-btn" onclick="presetEnquadramento(180000, 2160000, 60, 25, 10, 5, 58000, 12000, 24000, 18000, 14000)">Porte Médio (R$ 180 mil/mês)</button>
+          <button class="preset-btn" onclick="presetEnquadramento(350000, 4200000, 60, 25, 10, 5, 130000, 20000, 35000, 32000, 25000)">Sublimite 3,6M+ (R$ 350 mil/mês)</button>
+          <button class="preset-btn" onclick="presetEnquadramento(180000, 2160000, 60, 25, 10, 5, 82000, 12000, 0, 18000, 14000)">Cenário Sem Informais (Tudo c/ NF)</button>
+        </div>
+
+        <div class="params-strip" style="background:var(--card); margin-bottom:1rem;">
+          <div class="field">
+            <label>CNPJ Base</label>
+            <select id="enqEmpresa" onchange="calcularEnquadramento()">
+              <option value="11711501000100">3M Eventos (SP) — ISS 2% Eventos / 5% Geral</option>
+              <option value="29929063000109">3M Cenografia (Jarinu) — ISS 2%</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Faturamento Mensal (R$)</label>
+            <input type="number" id="enqFatMensal" value="120000" step="5000" oninput="syncRbtEnquadramento()" />
+          </div>
+          <div class="field">
+            <label>Faturamento Anual / RBT12 (R$)</label>
+            <input type="number" id="enqRbt12" value="1440000" step="10000" oninput="calcularEnquadramento()" />
+          </div>
+          <div class="field">
+            <label>% Vendas p/ PJ (Exige Crédito B2B)</label>
+            <input type="number" id="enqPctB2b" value="70" min="0" max="100" oninput="calcularEnquadramento()" />
+          </div>
+          <div class="field">
+            <label>% Serviços Eventos (Anexo X -60%)</label>
+            <input type="number" id="enqPctEv" value="55" min="0" max="100" oninput="calcularEnquadramento()" />
+          </div>
+          <div class="field">
+            <label>% Locação de Estruturas/Móveis</label>
+            <input type="number" id="enqPctLoc" value="25" min="0" max="100" oninput="calcularEnquadramento()" />
+          </div>
+          <div class="field">
+            <label>% Venda de Produtos</label>
+            <input type="number" id="enqPctVnd" value="10" min="0" max="100" oninput="calcularEnquadramento()" />
+          </div>
+          <div class="field">
+            <label>% Serviços Gerais / Pintura</label>
+            <input type="number" id="enqPctGer" value="10" min="0" max="100" oninput="calcularEnquadramento()" />
+          </div>
+          <div class="field">
+            <label>Compras c/ NF Regime Regular (R$/mês)</label>
+            <input type="number" id="enqComprasReg" value="32000" step="1000" oninput="calcularEnquadramento()" />
+          </div>
+          <div class="field">
+            <label>Fornecedores Simples Puro (R$/mês)</label>
+            <input type="number" id="enqComprasSn" value="8000" step="500" oninput="calcularEnquadramento()" />
+          </div>
+          <div class="field">
+            <label>Terceirizados Informais (R$/mês)</label>
+            <input type="number" id="enqInformal" value="16000" step="500" oninput="calcularEnquadramento()" />
+          </div>
+          <div class="field">
+            <label>Folha CLT + Pró-labore (R$/mês)</label>
+            <input type="number" id="enqFolha" value="12000" step="500" oninput="calcularEnquadramento()" />
+          </div>
+          <div class="field">
+            <label>Outras Desp. Dedutíveis c/ NF (R$/mês)</label>
+            <input type="number" id="enqOutras" value="8000" step="500" oninput="calcularEnquadramento()" />
+          </div>
+          <div>
+            <button class="btn btn-primary" style="width:100%" onclick="calcularEnquadramento()">Calcular Enquadramento</button>
+          </div>
+        </div>
+
+        <div id="enqVereditoBox"></div>
+        <div class="kpi-grid" id="enqResumoKpis"></div>
+        <div id="enqAlertasBox"></div>
+
+        <div class="card" style="background:var(--card); margin-bottom:1rem;">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Transição Completa de Impostos (2026 → 2027 → 2029 → 2031 → 2033)</h3>
+              <p class="card-desc">Veja ano a ano o valor mensal a pagar em cada regime, o regime vencedor e a diferença em R$ ao sair do Simples Nacional.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ano &amp; Alíquota IVA</th>
+                  <th class="num">Simples Puro</th>
+                  <th class="num">Simples Híbrido</th>
+                  <th class="num">Lucro Presumido</th>
+                  <th class="num">Lucro Real</th>
+                  <th>Melhor Regime</th>
+                  <th class="num">Dif. Presumido vs Simples</th>
+                  <th class="num">Dif. Real vs Simples</th>
+                  <th class="num">Créd. B2B (Regular vs Simples)</th>
+                </tr>
+              </thead>
+              <tbody id="enqTabelaTransicao"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="enqLeisBox"></div>
+      </div>
+    </section>
+
+    <!-- ABA 2: PAINEL DE NOTAS & MENOR IMPOSTO -->
+    <section id="tab-estrategia" class="tab-panel">
+      <div class="params-strip">
+        <div class="field">
+          <label>Faturamento 12 Meses (RBT12 - Simples)</label>
+          <input type="number" id="inpRbt12" value="900000" step="10000" onchange="salvarConfig()" />
+        </div>
+        <div class="field">
+          <label>Folha CLT + Pró-labore Mensal (R$)</label>
+          <input type="number" id="inpFolha" value="8500" step="500" onchange="salvarConfig()" />
+        </div>
+        <div class="field">
+          <label>Outras Despesas Dedutíveis (Aluguel/Energia)</label>
+          <input type="number" id="inpOutrasDesp" value="6500" step="500" onchange="salvarConfig()" />
+        </div>
+        <div>
+          <button class="btn btn-primary" style="width:100%" onclick="salvarConfig()">Recalcular Notas</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Comparativo Direto das Notas Lançadas: Quanto Paga em Cada Regime?</h2>
+            <p class="card-desc" id="descComparativo">Imposto líquido mensal já abatendo os créditos das notas de fornecedores lançadas.</p>
+          </div>
+          <span class="badge badge-orange" id="badgeCenarioAtual">Cenário 2026</span>
+        </div>
+        <div class="grid-4" id="regimesGrid"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Estratégia Recomendada para Pagar o Mínimo de Imposto</h2>
+              <p class="card-desc">Ações práticas baseadas nas notas de serviço, locação, vendas e terceirizados.</p>
+            </div>
+          </div>
+          <div id="estrategiasList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Raio-X Oficial dos 2 CNPJs (Receita Federal)</h2>
+              <p class="card-desc">CNAEs, sócios e atenção à regra de faturamento conjunto (LC 123/2006, Art. 3º, § 4º).</p>
+            </div>
+          </div>
+          <div id="cnpjsInfoBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 3: NOTAS DE SAÍDA -->
+    <section id="tab-saidas" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Lançar Nota de Saída (Venda, Locação ou Prestação de Serviço)</h2>
+            <p class="card-desc">Veja exatamente quanto cada nota gera de imposto em 2026, 2027 e 2033.</p>
+          </div>
+        </div>
+
+        <div class="quick-presets">
+          <button class="preset-btn" onclick="presetSaida('SERVICO_EVENTO', true, 'Organização e montagem de stand em feira de negócios', 35000)">+ Stand / Feira (Anexo X -60%)</button>
+          <button class="preset-btn" onclick="presetSaida('LOCACAO', false, 'Locação de palco, treliças e mobiliário (sem mão de obra)', 18000)">+ Locação Pura (Palco/Móveis)</button>
+          <button class="preset-btn" onclick="presetSaida('VENDA', false, 'Venda de mobiliário expositor e balcões', 12000)">+ Venda de Produtos (Anexo I)</button>
+          <button class="preset-btn" onclick="presetSaida('SERVICO_GERAL', false, 'Serviço de pintura e acabamento predial', 8000)">+ Pintura / Serviço Geral</button>
+        </div>
+
+        <form onsubmit="adicionarSaida(event)">
+          <div class="params-strip" style="margin-bottom:0.9rem; background:var(--card)">
+            <div class="field">
+              <label>CNPJ Emitente</label>
+              <select id="saidaEmpresa">
+                <option value="11711501000100">3M Eventos (SP) — 11.711.501/0001-00</option>
+                <option value="29929063000109">3M Cenografia (Jarinu) — 29.929.063/0001-09</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Tipo de Operação</label>
+              <select id="saidaTipo" onchange="onSaidaTipoChange()">
+                <option value="SERVICO_EVENTO">Serviço — Eventos / Feiras / Cenografia (Anexo X)</option>
+                <option value="LOCACAO">Locação de Bens Móveis (Palcos / Stands / Móveis)</option>
+                <option value="VENDA">Venda de Produtos / Mercadorias</option>
+                <option value="SERVICO_GERAL">Serviço Geral (Pintura / Acabamento / Apoio)</option>
+                <option value="SERVICO_FATOR_R">Serviço Fator R (Marketing Direto 7319-0/03)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Cliente</label>
+              <input type="text" id="saidaCliente" placeholder="Ex: Empresa Expositora LTDA" required />
+            </div>
+            <div class="field">
+              <label>Perfil do Cliente</label>
+              <select id="saidaPerfil">
+                <option value="B2B_REGULAR">PJ Regime Regular (Exige crédito de CBS/IBS)</option>
+                <option value="B2B_SIMPLES">PJ Simples Nacional</option>
+                <option value="B2C">Consumidor Final / Evento Aberto</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Nº Nota / Fatura</label>
+              <input type="text" id="saidaNumero" placeholder="NFS-1050" />
+            </div>
+            <div class="field">
+              <label>Valor da Nota (R$)</label>
+              <input type="number" id="saidaValor" step="0.01" min="1" placeholder="25000.00" required />
+            </div>
+            <div class="field" style="grid-column: span 2;">
+              <label>Descrição do Serviço / Locação / Produto</label>
+              <input type="text" id="saidaDesc" placeholder="Ex: Montagem de stand corporativo na feira..." required />
+            </div>
+            <div class="field">
+              <label>Anexo X (-60% CBS/IBS)?</label>
+              <select id="saidaAnexoX">
+                <option value="true">Sim — Feira/Evento (Art. 139 LC 214/25)</option>
+                <option value="false">Não — Alíquota Padrão</option>
+              </select>
+            </div>
+            <div>
+              <button type="submit" class="btn btn-primary" style="width:100%">Lançar Nota de Saída</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Notas de Saída Lançadas &amp; Imposto Devido por Nota</h2>
+            <p class="card-desc">Compare o imposto bruto de cada nota entre Simples Puro, Simples Híbrido (CBS/IBS) e Lucro Presumido.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Empresa</th>
+                <th>Nota</th>
+                <th>Tipo &amp; Descrição</th>
+                <th class="num">Valor (R$)</th>
+                <th>Regra Aplicada</th>
+                <th class="num">Simples Puro</th>
+                <th class="num">CBS+IBS (Reforma)</th>
+                <th class="num">Lucro Presumido</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tabelaSaidas"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 4: FORNECEDORES, TERCEIRIZADOS & CRÉDITOS -->
+    <section id="tab-entradas" class="tab-panel">
+      <div class="alert-box alert-blue">
+        <strong>Como fica o Imposto a Abater (Créditos) na Nova Regra (LC 214/2025, Art. 47)?</strong><br/>
+        • <strong>Fornecedor Regime Regular (Lucro Real, Presumido ou Simples Híbrido) com NF:</strong> A partir de 2027 (CBS) e 2033 (CBS+IBS), abate <strong>100% do imposto destacado</strong> na nota de compra (madeira, ferro, tinta, frete, locação de caminhão, subcontratação PJ).<br/>
+        • <strong>Fornecedor do Simples Puro (DAS):</strong> Abate apenas o valor efetivo pago dentro do DAS (~2% a 4%, <em>Art. 47, § 9º</em>).<br/>
+        • <strong>Terceirizado MEI com NFS-e:</strong> Abate <strong>R$ 0,00 de CBS/IBS</strong> (<em>Art. 26</em>), mas reduz 34% de IRPJ/CSLL no Lucro Real. <strong>Atenção:</strong> Se contratar MEI para pintura, elétrica, carpintaria ou alvenaria, paga <strong>20% de INSS patronal</strong> (<em>LC 123/2006, Art. 18-B, § 1º</em>).<br/>
+        • <strong>Terceirizado Informal (sem NF):</strong> Abate <strong>R$ 0,00 de CBS/IBS</strong>, <strong>R$ 0,00 no Lucro Real</strong> (<em>RIR/2018, Art. 311</em>) e gera risco de <strong>~27,8% de INSS patronal + multa</strong> (<em>Lei 8.212/91, Art. 22</em>).
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Lançar Nota de Fornecedor ou Pagamento a Terceirizado</h2>
+            <p class="card-desc">Descubra exatamente quanto cada compra ou terceirizado abate do seu imposto.</p>
+          </div>
+        </div>
+
+        <div class="quick-presets">
+          <button class="preset-btn" onclick="presetEntrada('REGIME_REGULAR', 'INSUMOS', 'Madeireira / Ferragem (NF-e)', 'Chapas MDF, perfis metálicos e tintas', 15000)">+ Material c/ NF (Regime Regular)</button>
+          <button class="preset-btn" onclick="presetEntrada('SIMPLES_PURO', 'SERVICO_PJ', 'Gráfica / Comunicação Visual (Simples)', 'Impressão de lonas e adesivos', 5000)">+ Fornecedor Simples Nacional</button>
+          <button class="preset-btn" onclick="presetEntrada('MEI', 'TERCEIRIZADO_EVENTO', 'Promotor / Montador MEI (NFS-e)', 'Serviço de apoio e montagem de evento', 3500)">+ Terceirizado MEI (Eventos)</button>
+          <button class="preset-btn" onclick="presetEntrada('INFORMAL', 'TERCEIRIZADO_EVENTO', 'Diaristas / Equipe Informal', 'Pagamento sem nota fiscal', 8000)">+ Terceirizado Informal (Sem NF)</button>
+        </div>
+
+        <form onsubmit="adicionarEntrada(event)">
+          <div class="params-strip" style="margin-bottom:0.9rem; background:var(--card)">
+            <div class="field">
+              <label>CNPJ Comprador</label>
+              <select id="entradaEmpresa">
+                <option value="11711501000100">3M Eventos (SP)</option>
+                <option value="29929063000109">3M Cenografia (Jarinu)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Regime do Fornecedor / Terceirizado</label>
+              <select id="entradaTipoForn">
+                <option value="REGIME_REGULAR">PJ Regime Regular / Simples Híbrido (NF c/ destaque)</option>
+                <option value="SIMPLES_PURO">PJ Simples Nacional Puro (DAS)</option>
+                <option value="MEI">MEI Formal (NFS-e)</option>
+                <option value="INFORMAL">Terceirizado Informal (Sem Nota Fiscal)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Categoria do Gasto</label>
+              <select id="entradaCategoria">
+                <option value="INSUMOS">Insumos / Materiais (MDF, ferro, tinta, LED)</option>
+                <option value="MERCADORIA_REVENDA">Mercadoria para Revenda (Móveis/Equip.)</option>
+                <option value="LOCACAO_EQUIP">Frete / Locação de Equipamentos e Caminhão</option>
+                <option value="SERVICO_PJ">Subcontratação de Serviço PJ</option>
+                <option value="TERCEIRIZADO_EVENTO">Terceirizado Eventos / Montagem (CNAE 8230)</option>
+                <option value="TERCEIRIZADO_OBRA_MEI">Terceirizado MEI Pintura / Elétrica / Carpintaria</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Fornecedor / Prestador</label>
+              <input type="text" id="entradaFornecedor" placeholder="Ex: Madeireira Central" required />
+            </div>
+            <div class="field">
+              <label>Valor Pago (R$)</label>
+              <input type="number" id="entradaValor" step="0.01" min="1" placeholder="10000.00" required />
+            </div>
+            <div class="field">
+              <label>Descrição</label>
+              <input type="text" id="entradaDesc" placeholder="Ex: Chapas MDF e ferragens" required />
+            </div>
+            <div class="field">
+              <label>Alíquota CBS+IBS da Nota (%)</label>
+              <input type="number" id="entradaAliqIva" value="26.5" step="0.1" />
+            </div>
+            <div>
+              <button type="submit" class="btn btn-primary" style="width:100%">Lançar Compra / Terceirizado</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Lançamentos de Entrada &amp; Imposto a Abater</h2>
+            <p class="card-desc">Acompanhe o crédito fiscal gerado e o alerta legal de cada pagamento.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Empresa</th>
+                <th>Fornecedor / Terceirizado</th>
+                <th>Tipo</th>
+                <th class="num">Valor (R$)</th>
+                <th class="num">Crédito CBS+IBS</th>
+                <th class="num">Créd. PIS/COF (2026)</th>
+                <th class="num">Econ. IR/CSLL (Real)</th>
+                <th>Status / Alerta Legal</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tabelaEntradas"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 5: SIMULADOR RÁPIDO DE ORÇAMENTO -->
+    <section id="tab-orcamento" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Simulador Rápido de Orçamento / Nota Avulsa</h2>
+            <p class="card-desc">Antes de mandar uma proposta ao cliente, simule o imposto da operação e o impacto de usar fornecedor formal vs. informal.</p>
+          </div>
+        </div>
+        <div class="params-strip" style="background:var(--card)">
+          <div class="field">
+            <label>Tipo da Operação</label>
+            <select id="rapTipo">
+              <option value="SERVICO_EVENTO">Serviço Eventos / Cenografia (Anexo X)</option>
+              <option value="LOCACAO">Locação de Estruturas / Móveis</option>
+              <option value="VENDA">Venda de Produtos / Móveis</option>
+              <option value="SERVICO_GERAL">Pintura / Serviço Geral</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Valor do Contrato / Nota (R$)</label>
+            <input type="number" id="rapValor" value="50000" step="1000" />
+          </div>
+          <div class="field">
+            <label>Compras c/ NF Regime Regular (R$)</label>
+            <input type="number" id="rapCustoReg" value="15000" step="500" />
+          </div>
+          <div class="field">
+            <label>Gasto c/ Terceirizado Informal (R$)</label>
+            <input type="number" id="rapCustoInf" value="10000" step="500" />
+          </div>
+          <div class="field">
+            <label>Anexo X (-60% CBS/IBS)?</label>
+            <select id="rapAnexoX">
+              <option value="true">Sim (Feira / Evento)</option>
+              <option value="false">Não</option>
+            </select>
+          </div>
+          <div>
+            <button class="btn btn-primary" style="width:100%" onclick="simularNotaRapida()">Simular Agora</button>
+          </div>
+        </div>
+        <div id="resultadoNotaRapida" class="grid-4"></div>
+      </div>
+    </section>
+
+    <!-- ABA 6: TODAS AS LEIS & TABELA RFB -->
+    <section id="tab-leis" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Todas as Leis Explicadas de Forma Direta e Simples</h2>
+            <p class="card-desc">Sem juridiquês: exatamente o que cada lei muda para eventos, cenografia, locação, vendas e terceirizados.</p>
+          </div>
+        </div>
+        <div class="grid-2" id="leisGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Consulta Oficial da Receita Federal (Tabela RFB V0059)</h2>
+            <p class="card-desc">Pesquise serviços da LC 116 / NBS / cClassTrib (como feiras, stands, pintura) e reduções da Reforma Tributária.</p>
+          </div>
+        </div>
+        <div style="display:flex; gap:0.75rem; margin-bottom:1rem; flex-wrap:wrap;">
+          <input type="text" id="rfbQuery" style="flex:1; min-width:260px;" placeholder="Ex: feira, eventos, locação, pintura, 12.08..." value="feira" />
+          <button class="btn btn-blue" onclick="consultarRFB()">Buscar na Tabela Oficial RFB</button>
+        </div>
+        <div id="rfbResultados"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © 2026 3M Produções — Calculadora Fiscal &amp; Estratégia CBS/IBS (LC 214/2025 &amp; LC 123/2006) • Dados cadastrais validados via Receita Federal.
+  </footer>
+
+  <script>
+    let STATE = null;
+    let USE_LOCAL_ENGINE = false;
+
+    const brl = (v) => {
+      if (v === null || v === undefined || isNaN(v)) return '—';
+      return Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    };
+
+    const TIPO_OP_LABELS = {
+      SERVICO_EVENTO: 'Serviço Evento (Anexo X)',
+      LOCACAO: 'Locação de Bens Móveis',
+      VENDA: 'Venda de Produtos',
+      SERVICO_GERAL: 'Serviço Geral / Pintura',
+      SERVICO_FATOR_R: 'Serviço Fator R',
+    };
+
+    const TIPO_FORN_LABELS = {
+      REGIME_REGULAR: 'PJ Regime Regular (NF)',
+      SIMPLES_PURO: 'PJ Simples Puro (DAS)',
+      MEI: 'MEI Formal (NFS-e)',
+      INFORMAL: 'Informal (Sem NF)',
+    };
+
+    function openTab(id, btn) {
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    function buildLocalBootstrap(consolidado) {
+      const store = window.TaxEngine3M.loadStore();
+      const cfg = store.config;
+      const saidas = consolidado ? store.saidas : store.saidas.filter((s) => s.empresa_cnpj === cfg.empresa_cnpj);
+      const entradas = consolidado ? store.entradas : store.entradas.filter((e) => e.empresa_cnpj === cfg.empresa_cnpj);
+      const sim = window.TaxEngine3M.consolidarEstrategia({
+        saidas,
+        entradas,
+        empresa_cnpj: cfg.empresa_cnpj,
+        ano: cfg.ano,
+        rbt12: cfg.rbt12,
+        folha_clt_mensal: cfg.folha_clt_mensal,
+        outras_despesas_dedutiveis: cfg.outras_despesas_dedutiveis,
+      });
+      sim.consolidado_grupo = consolidado;
+      return {
+        empresas: window.TaxEngine3M.EMPRESAS_3M,
+        leis: window.TaxEngine3M.LEIS_REFERENCIA,
+        config: cfg,
+        simulacao: sim,
+        rfb_db_disponivel: true,
+      };
+    }
+
+    async function carregarBootstrap() {
+      const selEmp = document.getElementById('selEmpresa').value;
+      const consolidado = selEmp === 'CONSOLIDADO';
+      if (!USE_LOCAL_ENGINE) {
+        try {
+          const res = await fetch(`/api/bootstrap?consolidado=${consolidado}`);
+          const ct = res.headers.get('content-type') || '';
+          if (res.ok && ct.includes('application/json')) {
+            STATE = await res.json();
+            document.getElementById('badgeModoExecucao').textContent = 'Modo Local SQLite Ativo';
+            syncConfigInputs();
+            renderAll();
+            return;
+          }
+        } catch (_) {}
+        USE_LOCAL_ENGINE = true;
+      }
+      STATE = buildLocalBootstrap(consolidado);
+      document.getElementById('badgeModoExecucao').textContent = 'Modo Web Direto (GitHub Pages)';
+      syncConfigInputs();
+      renderAll();
+    }
+
+    function syncConfigInputs() {
+      if (!STATE) return;
+      const cfg = STATE.config;
+      const selEmp = document.getElementById('selEmpresa');
+      if (selEmp.value !== 'CONSOLIDADO') selEmp.value = cfg.empresa_cnpj;
+      document.getElementById('selAno').value = String(cfg.ano);
+      document.getElementById('inpRbt12').value = cfg.rbt12;
+      document.getElementById('inpFolha').value = cfg.folha_clt_mensal;
+      document.getElementById('inpOutrasDesp').value = cfg.outras_despesas_dedutiveis;
+    }
+
+    async function salvarConfig() {
+      const selEmp = document.getElementById('selEmpresa').value;
+      const consolidado = selEmp === 'CONSOLIDADO';
+      const empresaCnpj = consolidado ? '11711501000100' : selEmp;
+      const body = {
+        empresa_cnpj: empresaCnpj,
+        ano: parseInt(document.getElementById('selAno').value, 10),
+        rbt12: parseFloat(document.getElementById('inpRbt12').value) || 180000,
+        folha_clt_mensal: parseFloat(document.getElementById('inpFolha').value) || 0,
+        outras_despesas_dedutiveis: parseFloat(document.getElementById('inpOutrasDesp').value) || 0,
+      };
+      if (USE_LOCAL_ENGINE) {
+        const store = window.TaxEngine3M.loadStore();
+        store.config = body;
+        window.TaxEngine3M.saveStore(store);
+        STATE = buildLocalBootstrap(consolidado);
+        renderAll();
+        return;
+      }
+      const res = await fetch(`/api/config?consolidado=${consolidado}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      STATE.simulacao = data.simulacao;
+      STATE.config = body;
+      renderAll();
+    }
+
+    function renderAll() {
+      if (!STATE || !STATE.simulacao) return;
+      const s = STATE.simulacao;
+      const anoTxt = s.ano === 2026 ? '2026 (Regra Atual)' : s.ano === 2027 ? '2027 (Transição CBS + Híbrido)' : '2033 (IVA Dual Pleno 26,5%)';
+      document.getElementById('badgeCenarioAtual').textContent = (s.consolidado_grupo ? '2 CNPJs Consolidados • ' : `${s.empresa.nome_fantasia} • `) + anoTxt;
+
+      const ent = s.resumo_entradas;
+      const creditoEfetivo = s.ano <= 2026 ? ent.credito_pis_cofins_real_2026 + ent.credito_icms_mercadorias : ent.credito_iva_a_abater;
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-lbl">Faturamento Lançado</div>
+          <div class="kpi-val">${brl(s.faturamento_total)}</div>
+          <div class="kpi-sub">Eventos: ${brl(s.resumo_faturamento.eventos_anexo_x)} | Locação: ${brl(s.resumo_faturamento.locacao_bens_moveis)} | Venda: ${brl(s.resumo_faturamento.venda_produtos)}</div>
+        </div>
+        <div class="kpi-card highlight">
+          <div class="kpi-lbl">Menor Imposto a Pagar</div>
+          <div class="kpi-val" style="color:var(--brand-orange)">${brl(s.melhor_regime.imposto_total)}</div>
+          <div class="kpi-sub"><strong>${s.melhor_regime.regime}</strong> (${s.melhor_regime.carga_efetiva_pct}%) • Economia de até ${brl(s.economia_entre_melhor_e_pior)}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">Imposto a Abater (Créditos)</div>
+          <div class="kpi-val" style="color:var(--green)">${brl(creditoEfetivo)}</div>
+          <div class="kpi-sub">${s.ano <= 2026 ? 'Crédito PIS/COFINS (Lucro Real) + ICMS' : 'Crédito de CBS + IBS das notas de fornecedores (LC 214/25 Art. 47)'}</div>
+        </div>
+        <div class="kpi-card danger">
+          <div class="kpi-lbl">Terceirizados Informais (Risco &amp; Perda)</div>
+          <div class="kpi-val" style="color:var(--red)">${brl(ent.total_terceirizados_informais)}</div>
+          <div class="kpi-sub">Crédito perdido: <strong>${brl(ent.credito_perdido_por_informalidade)}</strong> | Passivo INSS: <strong>${brl(ent.risco_passivo_informal)}</strong></div>
+        </div>
+      `;
+
+      document.getElementById('regimesGrid').innerHTML = s.ranking_regimes.map((r, idx) => `
+        <div class="regime-box ${idx === 0 ? 'winner' : ''}">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.4rem;">
+              <span class="regime-name">${idx + 1}º • ${r.regime}</span>
+              ${idx === 0 ? '<span class="badge badge-orange">Menor Imposto</span>' : ''}
+            </div>
+            <div class="regime-val" style="color:${idx === 0 ? 'var(--brand-orange)' : 'var(--text-white)'}">${brl(r.imposto_total)}</div>
+            <div class="regime-pct">Carga efetiva: ${r.carga_efetiva_pct}% do faturamento</div>
+            <p style="font-size:0.74rem; color:var(--text-muted); margin-top:0.55rem;">${r.detalhe}</p>
+          </div>
+          <div class="law-pill"><strong>Base Legal:</strong> ${r.base_legal}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('estrategiasList').innerHTML = s.estrategias.map((e) => `
+        <div class="strategy-item">
+          <div class="strategy-top">
+            <span class="strategy-title">${e.titulo}</span>
+            <span class="badge badge-green">Economia / Proteção: ${brl(e.economia_estimada)}</span>
+          </div>
+          <div style="margin-bottom:0.4rem;"><span class="badge badge-amber">${e.urgencia}</span></div>
+          <p class="strategy-body">${e.o_que_fazer}</p>
+          <div class="law-pill"><strong>Lei:</strong> ${e.base_legal}</div>
+        </div>
+      `).join('');
+
+      const emps = Object.values(STATE.empresas);
+      document.getElementById('cnpjsInfoBox').innerHTML = emps.map((emp) => `
+        <div style="background:var(--card); border:1px solid var(--input-border); border-radius:0.85rem; padding:1rem; margin-bottom:0.85rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.4rem;">
+            <strong style="color:#fff; font-size:0.86rem;">${emp.razao_social}</strong>
+            <span class="badge badge-blue">${emp.municipio}/${emp.uf} • Simples</span>
+          </div>
+          <div style="font-size:0.74rem; color:var(--text-muted); margin-bottom:0.5rem;">
+            CNPJ: <strong style="color:var(--text-body)">${emp.cnpj}</strong> • Sócio-Admin: <strong style="color:var(--text-body)">${emp.socio_admin}</strong> • ISS Eventos: ${emp.iss_eventos_pct}% / Geral: ${emp.iss_padrao_pct}%
+          </div>
+          <div style="font-size:0.73rem; color:var(--text-label); margin-bottom:0.4rem;">
+            <strong>CNAE Principal (${emp.cnae_principal.codigo}):</strong> ${emp.cnae_principal.descricao} <span class="badge badge-green">${emp.cnae_principal.anexo_sn}</span>
+          </div>
+          <div style="font-size:0.71rem; color:var(--text-muted);">
+            <strong>Secundários:</strong> ${emp.cnaes_secundarios.map(c => `${c.codigo} (${c.descricao})`).join(' • ')}
+          </div>
+        </div>
+      `).join('') + `
+        <div class="law-pill">
+          <strong>Atenção aos 2 CNPJs (LC 123/2006, Art. 3º, § 4º):</strong> Se as duas empresas tiverem sócios em comum ou participação &gt;10% no mesmo ramo, a Receita soma o faturamento das duas para o limite de R$ 4,8 milhões/ano do Simples Nacional. Mantenha contabilidade, caixas e contratos independentes.
+        </div>
+      `;
+
+      document.getElementById('tabelaSaidas').innerHTML = s.saidas_calculadas.length ? s.saidas_calculadas.map((n) => `
+        <tr>
+          <td><strong>${n.empresa_cnpj === '11711501000100' ? '3M Eventos (SP)' : '3M Cenografia (Jarinu)'}</strong></td>
+          <td>${n.numero_nota || '—'}<br/><span style="font-size:0.68rem; color:var(--text-muted)">${n.cliente_nome || ''}</span></td>
+          <td><span class="badge badge-blue">${TIPO_OP_LABELS[n.tipo_operacao] || n.tipo_operacao}</span><div style="margin-top:0.25rem; color:var(--text-muted); font-size:0.72rem;">${n.descricao}</div></td>
+          <td class="num">${brl(n.valor)}</td>
+          <td>
+            <span class="badge ${n.elegivel_anexo_x ? 'badge-green' : 'badge-amber'}">${n.anexo_sn} (${n.aliq_sn_efetiva_pct}%)</span>
+            ${n.deduz_iss_sn && s.ano <= 2032 ? '<div style="font-size:0.68rem; color:var(--green); margin-top:2px;">Sem ISS (Súmula 31 STF)</div>' : ''}
+            ${n.elegivel_anexo_x && s.ano >= 2027 ? '<div style="font-size:0.68rem; color:var(--brand-orange); margin-top:2px;">Anexo X (-60% CBS/IBS)</div>' : ''}
+          </td>
+          <td class="num">${brl(n.simples_puro)}</td>
+          <td class="num">${s.ano >= 2027 ? `${brl(n.debito_iva)} <span style="font-size:0.68rem; color:var(--text-muted)">(${n.iva_efetivo_pct}%)</span>` : '—'}</td>
+          <td class="num">${brl(n.presumido_total_bruto)}</td>
+          <td><button class="btn-danger-ghost" onclick="excluirSaida(${n.id})">Excluir</button></td>
+        </tr>
+      `).join('') : '<tr><td colspan="9" style="text-align:center; color:var(--text-muted); padding:1.5rem;">Nenhuma nota de saída lançada.</td></tr>';
+
+      document.getElementById('tabelaEntradas').innerHTML = s.entradas_calculadas.length ? s.entradas_calculadas.map((e) => `
+        <tr>
+          <td><strong>${e.empresa_cnpj === '11711501000100' ? '3M Eventos (SP)' : '3M Cenografia (Jarinu)'}</strong></td>
+          <td><strong>${e.fornecedor_nome}</strong><div style="font-size:0.7rem; color:var(--text-muted)">${e.descricao}</div></td>
+          <td><span class="badge ${e.tipo_fornecedor === 'INFORMAL' ? 'badge-red' : e.tipo_fornecedor === 'MEI' ? 'badge-amber' : 'badge-green'}">${TIPO_FORN_LABELS[e.tipo_fornecedor] || e.tipo_fornecedor}</span></td>
+          <td class="num">${brl(e.valor)}</td>
+          <td class="num" style="color:var(--green)">${brl(e.credito_iva_total)}</td>
+          <td class="num">${brl(e.credito_pis_cofins_real)}</td>
+          <td class="num">${brl(e.economia_irpj_csll_real)}</td>
+          <td style="font-size:0.71rem; max-width:300px; color:${e.tipo_fornecedor === 'INFORMAL' || e.inss_patronal_mei_obra > 0 ? '#fca5a5' : 'var(--text-label)'}">${e.alerta_legal}</td>
+          <td><button class="btn-danger-ghost" onclick="excluirEntrada(${e.id})">Excluir</button></td>
+        </tr>
+      `).join('') : '<tr><td colspan="9" style="text-align:center; color:var(--text-muted); padding:1.5rem;">Nenhuma nota de entrada lançada.</td></tr>';
+
+      document.getElementById('leisGrid').innerHTML = STATE.leis.map((l) => `
+        <div class="strategy-item" style="border-left-color: var(--brand-blue);">
+          <div class="strategy-top">
+            <span class="strategy-title">${l.tema}</span>
+            <span class="badge badge-blue">${l.codigo}</span>
+          </div>
+          <p class="strategy-body"><strong>Regra direta:</strong> ${l.resumo_direto}</p>
+          <div class="law-pill"><strong>Na prática para a 3M:</strong> ${l.impacto_3m}</div>
+        </div>
+      `).join('');
+    }
+
+    // --- ENQUADRAMENTO DE REGIME & TRANSIÇÃO ---
+    function syncRbtEnquadramento() {
+      const fat = parseFloat(document.getElementById('enqFatMensal').value) || 0;
+      document.getElementById('enqRbt12').value = Math.round(fat * 12);
+      calcularEnquadramento();
+    }
+
+    function presetEnquadramento(fat, rbt, pEv, pLoc, pVnd, pGer, compReg, compSn, inf, folha, outras) {
+      document.getElementById('enqFatMensal').value = fat;
+      document.getElementById('enqRbt12').value = rbt;
+      document.getElementById('enqPctEv').value = pEv;
+      document.getElementById('enqPctLoc').value = pLoc;
+      document.getElementById('enqPctVnd').value = pVnd;
+      document.getElementById('enqPctGer').value = pGer;
+      document.getElementById('enqComprasReg').value = compReg;
+      document.getElementById('enqComprasSn').value = compSn;
+      document.getElementById('enqInformal').value = inf;
+      document.getElementById('enqFolha').value = folha;
+      document.getElementById('enqOutras').value = outras;
+      calcularEnquadramento();
+    }
+
+    async function calcularEnquadramento() {
+      const params = {
+        empresa_cnpj: document.getElementById('enqEmpresa').value,
+        faturamento_mensal: parseFloat(document.getElementById('enqFatMensal').value) || 0,
+        rbt12: parseFloat(document.getElementById('enqRbt12').value) || 0,
+        pct_eventos: parseFloat(document.getElementById('enqPctEv').value) || 0,
+        pct_locacao: parseFloat(document.getElementById('enqPctLoc').value) || 0,
+        pct_venda: parseFloat(document.getElementById('enqPctVnd').value) || 0,
+        pct_servicos_gerais: parseFloat(document.getElementById('enqPctGer').value) || 0,
+        pct_clientes_b2b: parseFloat(document.getElementById('enqPctB2b').value) || 0,
+        compras_regime_regular: parseFloat(document.getElementById('enqComprasReg').value) || 0,
+        compras_simples_puro: parseFloat(document.getElementById('enqComprasSn').value) || 0,
+        terceirizados_informais: parseFloat(document.getElementById('enqInformal').value) || 0,
+        folha_clt_mensal: parseFloat(document.getElementById('enqFolha').value) || 0,
+        outras_despesas_dedutiveis: parseFloat(document.getElementById('enqOutras').value) || 0,
+      };
+
+      let d;
+      if (!USE_LOCAL_ENGINE) {
+        try {
+          const res = await fetch('/api/enquadramento', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(params),
+          });
+          if (res.ok) d = await res.json();
+        } catch (_) {}
+      }
+      if (!d) {
+        d = window.TaxEngine3M.simularEnquadramentoRegime(params);
+      }
+
+      document.getElementById('enqVereditoBox').innerHTML = `
+        <div class="verdict-banner">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.4rem;">
+            <h3>${d.veredito_2026}</h3>
+            <span class="badge badge-blue">Mix normalizado: ${d.mix_pct.eventos_anexo_x}% Eventos • ${d.mix_pct.locacao}% Locação • ${d.mix_pct.venda}% Venda • ${d.mix_pct.servicos_gerais}% Gerais</span>
+          </div>
+          <p>${d.acao_2026}</p>
+        </div>
+      `;
+
+      const a26 = d.linha_tempo[0];
+      const a27 = d.linha_tempo[1];
+      const a33 = d.linha_tempo[d.linha_tempo.length - 1];
+      document.getElementById('enqResumoKpis').innerHTML = `
+        <div class="kpi-card highlight">
+          <div class="kpi-lbl">Melhor em 2026 (Atual)</div>
+          <div class="kpi-val" style="color:var(--brand-orange)">${brl(a26.vencedor_valor)}</div>
+          <div class="kpi-sub"><strong>${a26.vencedor}</strong> (${a26.vencedor_aliquota_pct}%)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">Melhor em 2027 (Entrada CBS 8,8%)</div>
+          <div class="kpi-val" style="color:var(--green)">${brl(a27.vencedor_valor)}</div>
+          <div class="kpi-sub">${d.resumo_2027_vencedor}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">Melhor em 2033 (IVA Pleno 26,5%)</div>
+          <div class="kpi-val" style="color:#60a5fa">${brl(a33.vencedor_valor)}</div>
+          <div class="kpi-sub">${d.resumo_2033_vencedor}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">Crédito Transferido ao Cliente B2B (2033)</div>
+          <div class="kpi-val">${brl(a33.credito_b2b_regime_regular)}</div>
+          <div class="kpi-sub">Vs. apenas ${brl(a33.credito_b2b_simples_puro)} se ficar no Simples Puro</div>
+        </div>
+      `;
+
+      document.getElementById('enqAlertasBox').innerHTML = d.alertas.map((a) => `
+        <div class="alert-box ${a.nivel === 'CRÍTICO' || a.nivel === 'RISCO' ? 'alert-red' : 'alert-orange'}">
+          <strong>${a.nivel}: ${a.titulo}</strong> — ${a.texto}
+        </div>
+      `).join('');
+
+      const fmtDif = (v) => {
+        if (v === null || v === undefined) return '—';
+        const cor = v < 0 ? 'var(--green)' : v > 0 ? '#fca5a5' : 'var(--text-muted)';
+        const sinal = v > 0 ? '+' : '';
+        const txt = v < 0 ? `${brl(v)} (Economiza)` : v > 0 ? `${sinal}${brl(v)} (Paga a mais)` : 'R$ 0,00';
+        return `<span style="color:${cor}">${txt}</span>`;
+      };
+
+      document.getElementById('enqTabelaTransicao').innerHTML = d.linha_tempo.map((row) => `
+        <tr>
+          <td>
+            <strong>${row.ano}</strong>
+            <div style="font-size:0.68rem; color:var(--text-muted)">CBS ${row.cbs_pct}% + IBS ${row.ibs_pct}%</div>
+          </td>
+          <td class="num">${row.simples_puro !== null ? brl(row.simples_puro) : '<span class="badge badge-red">Acima 4,8M</span>'}</td>
+          <td class="num">${row.simples_hibrido !== null ? brl(row.simples_hibrido) : (row.ano <= 2026 ? '<span style="color:var(--text-dim)">Só em 2027+</span>' : '<span class="badge badge-red">Acima 4,8M</span>')}</td>
+          <td class="num">${brl(row.lucro_presumido)}</td>
+          <td class="num">${brl(row.lucro_real)}<div style="font-size:0.66rem; color:var(--text-muted)">Lucro: ${brl(row.lair_lucro_real)}</div></td>
+          <td><span class="badge badge-orange">${row.vencedor}</span><div style="font-size:0.68rem; color:var(--text-muted); margin-top:2px;">${row.vencedor_aliquota_pct}% efetivo</div></td>
+          <td class="num">${fmtDif(row.dif_presumido_vs_simples)}</td>
+          <td class="num">${fmtDif(row.dif_real_vs_simples)}</td>
+          <td class="num"><span style="color:var(--green)">${brl(row.credito_b2b_regime_regular)}</span> <span style="color:var(--text-dim)">vs ${brl(row.credito_b2b_simples_puro)}</span></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('enqLeisBox').innerHTML = `
+        <div class="law-pill">
+          <strong>Leis aplicadas ao Enquadramento:</strong><br/>
+          ${d.base_legal.map((b) => `• ${b}`).join('<br/>')}
+        </div>
+      `;
+    }
+
+    function onSaidaTipoChange() {
+      const t = document.getElementById('saidaTipo').value;
+      document.getElementById('saidaAnexoX').value = t === 'SERVICO_EVENTO' ? 'true' : 'false';
+    }
+
+    function presetSaida(tipo, anexoX, desc, valor) {
+      document.getElementById('saidaTipo').value = tipo;
+      document.getElementById('saidaAnexoX').value = anexoX ? 'true' : 'false';
+      document.getElementById('saidaDesc').value = desc;
+      document.getElementById('saidaValor').value = valor;
+      document.getElementById('saidaCliente').value = 'Cliente Feira Exemplo S.A.';
+    }
+
+    function presetEntrada(tipoForn, cat, forn, desc, valor) {
+      document.getElementById('entradaTipoForn').value = tipoForn;
+      document.getElementById('entradaCategoria').value = cat;
+      document.getElementById('entradaFornecedor').value = forn;
+      document.getElementById('entradaDesc').value = desc;
+      document.getElementById('entradaValor').value = valor;
+    }
+
+    async function adicionarSaida(ev) {
+      ev.preventDefault();
+      const body = {
+        empresa_cnpj: document.getElementById('saidaEmpresa').value,
+        tipo_operacao: document.getElementById('saidaTipo').value,
+        cliente_nome: document.getElementById('saidaCliente').value,
+        perfil_cliente: document.getElementById('saidaPerfil').value,
+        numero_nota: document.getElementById('saidaNumero').value || 'S/N',
+        valor: parseFloat(document.getElementById('saidaValor').value),
+        descricao: document.getElementById('saidaDesc').value,
+        elegivel_anexo_x: document.getElementById('saidaAnexoX').value === 'true',
+      };
+      if (USE_LOCAL_ENGINE) {
+        const store = window.TaxEngine3M.loadStore();
+        store.nextId += 1;
+        store.saidas.unshift({ id: store.nextId, data_emissao: new Date().toISOString().slice(0, 10), ...body });
+        window.TaxEngine3M.saveStore(store);
+      } else {
+        await fetch('/api/saidas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      }
+      document.getElementById('saidaValor').value = '';
+      document.getElementById('saidaDesc').value = '';
+      await carregarBootstrap();
+    }
+
+    async function excluirSaida(id) {
+      if (USE_LOCAL_ENGINE) {
+        const store = window.TaxEngine3M.loadStore();
+        store.saidas = store.saidas.filter((s) => s.id !== id);
+        window.TaxEngine3M.saveStore(store);
+      } else {
+        await fetch(`/api/saidas/${id}`, { method: 'DELETE' });
+      }
+      await carregarBootstrap();
+    }
+
+    async function adicionarEntrada(ev) {
+      ev.preventDefault();
+      const body = {
+        empresa_cnpj: document.getElementById('entradaEmpresa').value,
+        tipo_fornecedor: document.getElementById('entradaTipoForn').value,
+        categoria: document.getElementById('entradaCategoria').value,
+        fornecedor_nome: document.getElementById('entradaFornecedor').value,
+        valor: parseFloat(document.getElementById('entradaValor').value),
+        descricao: document.getElementById('entradaDesc').value,
+        aliquota_iva_nota: parseFloat(document.getElementById('entradaAliqIva').value) || 26.5,
+      };
+      if (USE_LOCAL_ENGINE) {
+        const store = window.TaxEngine3M.loadStore();
+        store.nextId += 1;
+        store.entradas.unshift({ id: store.nextId, data_emissao: new Date().toISOString().slice(0, 10), ...body });
+        window.TaxEngine3M.saveStore(store);
+      } else {
+        await fetch('/api/entradas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      }
+      document.getElementById('entradaValor').value = '';
+      document.getElementById('entradaDesc').value = '';
+      await carregarBootstrap();
+    }
+
+    async function excluirEntrada(id) {
+      if (USE_LOCAL_ENGINE) {
+        const store = window.TaxEngine3M.loadStore();
+        store.entradas = store.entradas.filter((e) => e.id !== id);
+        window.TaxEngine3M.saveStore(store);
+      } else {
+        await fetch(`/api/entradas/${id}`, { method: 'DELETE' });
+      }
+      await carregarBootstrap();
+    }
+
+    async function restaurarDemo() {
+      if (USE_LOCAL_ENGINE) {
+        window.TaxEngine3M.saveStore(window.TaxEngine3M.defaultSeedStore());
+      } else {
+        await fetch('/api/seed-demo', { method: 'POST' });
+      }
+      await carregarBootstrap();
+    }
+
+    async function limparNotas() {
+      if (!confirm('Deseja apagar todas as notas lançadas para começar do zero?')) return;
+      if (USE_LOCAL_ENGINE) {
+        const store = window.TaxEngine3M.loadStore();
+        store.saidas = [];
+        store.entradas = [];
+        window.TaxEngine3M.saveStore(store);
+      } else {
+        await fetch('/api/limpar-notas', { method: 'POST' });
+      }
+      await carregarBootstrap();
+    }
+
+    async function simularNotaRapida() {
+      const ano = parseInt(document.getElementById('selAno').value, 10);
+      const rbt12 = parseFloat(document.getElementById('inpRbt12').value) || 900000;
+      const cnpj = document.getElementById('selEmpresa').value === 'CONSOLIDADO' ? '11711501000100' : document.getElementById('selEmpresa').value;
+      const tipo = document.getElementById('rapTipo').value;
+      const valor = parseFloat(document.getElementById('rapValor').value) || 0;
+      const elegivel = document.getElementById('rapAnexoX').value === 'true';
+      const custoReg = parseFloat(document.getElementById('rapCustoReg').value) || 0;
+      const custoInf = parseFloat(document.getElementById('rapCustoInf').value) || 0;
+
+      let data;
+      if (!USE_LOCAL_ENGINE) {
+        try {
+          const res = await fetch('/api/nota-rapida', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ empresa_cnpj: cnpj, ano, rbt12, tipo_operacao: tipo, valor, elegivel_anexo_x: elegivel, custo_fornecedor_regular: custoReg, custo_informal: custoInf }),
+          });
+          if (res.ok) data = await res.json();
+        } catch (_) {}
+      }
+      if (!data) {
+        const emp = window.TaxEngine3M.EMPRESAS_3M[cnpj];
+        data = {
+          saida: window.TaxEngine3M.calcularNotaSaida({ tipo_operacao: tipo, valor, elegivel_anexo_x: elegivel }, emp, ano, rbt12, 15),
+          credito_regular: window.TaxEngine3M.calcularCreditoEntrada({ tipo_fornecedor: 'REGIME_REGULAR', categoria: 'INSUMOS', valor: custoReg, aliquota_iva_nota: 26.5 }, ano),
+          alerta_informal: window.TaxEngine3M.calcularCreditoEntrada({ tipo_fornecedor: 'INFORMAL', categoria: 'TERCEIRIZADO_EVENTO', valor: custoInf }, ano),
+        };
+      }
+
+      const s = data.saida;
+      const cr = data.credito_regular;
+      const inf = data.alerta_informal;
+      const ivaLiq = Math.max(0, s.debito_iva - cr.credito_iva_total);
+      const hibTotal = s.simples_hibrido_das_residual + ivaLiq;
+
+      document.getElementById('resultadoNotaRapida').innerHTML = `
+        <div class="regime-box">
+          <div class="regime-name">Simples Puro (DAS)</div>
+          <div class="regime-val">${brl(s.simples_puro)}</div>
+          <div class="regime-pct">Alíquota: ${s.aliq_sn_efetiva_pct}% (${s.anexo_sn}) • Crédito abatido: R$ 0,00</div>
+        </div>
+        <div class="regime-box ${ano >= 2027 && hibTotal < s.simples_puro ? 'winner' : ''}">
+          <div class="regime-name">Simples Híbrido (2027+)</div>
+          <div class="regime-val">${ano >= 2027 ? brl(hibTotal) : 'Só em 2027+'}</div>
+          <div class="regime-pct">Débito IVA: ${brl(s.debito_iva)} − Crédito NF: ${brl(cr.credito_iva_total)} + DAS Residual: ${brl(s.simples_hibrido_das_residual)}</div>
+        </div>
+        <div class="regime-box">
+          <div class="regime-name">Lucro Presumido</div>
+          <div class="regime-val">${brl(Math.max(0, s.presumido_total_bruto - cr.credito_iva_total))}</div>
+          <div class="regime-pct">IRPJ/CSLL: ${brl(s.presumido_irpj_csll)} + Consumo líquido</div>
+        </div>
+        <div class="regime-box" style="border-color:rgba(239,68,68,0.5);">
+          <div class="regime-name" style="color:#fca5a5;">Alerta do Informal</div>
+          <div class="regime-val" style="color:var(--red)">${brl(inf.risco_informal_passivo)}</div>
+          <div class="regime-pct">Risco previdenciário oculto no valor informal + zero crédito fiscal!</div>
+        </div>
+      `;
+    }
+
+    async function consultarRFB() {
+      const q = document.getElementById('rfbQuery').value.trim();
+      if (q.length < 2) return;
+      let servicos = [];
+      if (!USE_LOCAL_ENGINE) {
+        try {
+          const res = await fetch(`/api/auditor-rfb?q=${encodeURIComponent(q)}`);
+          if (res.ok) {
+            const d = await res.json();
+            if (d.disponivel) servicos = d.servicos;
+          }
+        } catch (_) {}
+      }
+      if (!servicos.length) {
+        const ql = q.toLowerCase();
+        servicos = window.TaxEngine3M.RFB_CATALOGO_ESTATICO.filter((s) =>
+          s.item_lc116.toLowerCase().includes(ql) ||
+          s.descricao_lc116.toLowerCase().includes(ql) ||
+          s.descricao_nbs.toLowerCase().includes(ql)
+        );
+      }
+      const servHtml = servicos.map(s => `
+        <tr>
+          <td><strong>${s.item_lc116}</strong></td>
+          <td>${s.descricao_lc116}</td>
+          <td>${s.nbs || '—'}<div style="font-size:0.68rem; color:var(--text-muted)">${s.descricao_nbs || ''}</div></td>
+          <td><span class="badge badge-blue">${s.cClassTrib || '000001'}</span></td>
+          <td>${s.reducao_pct ? `<span class="badge badge-green">-${s.reducao_pct}%</span>` : 'Integral'}</td>
+        </tr>
+      `).join('');
+      document.getElementById('rfbResultados').innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>LC 116</th><th>Serviço</th><th>NBS Oficial</th><th>cClassTrib</th><th>Redução CBS/IBS</th></tr></thead>
+            <tbody>${servHtml || '<tr><td colspan="5">Nenhum serviço encontrado.</td></tr>'}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await carregarBootstrap();
+      await calcularEnquadramento();
+      await simularNotaRapida();
+      await consultarRFB();
+    });
+  </script>
+</body>
+</html>
